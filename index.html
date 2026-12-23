@@ -1,0 +1,540 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 55px 20px;
+      background: linear-gradient(135deg, #879BB2, #596A80);
+      color: #FFFFFF;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* トゲトゲしたネオン枠 */
+    .spike-frame {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      padding: 3px;
+      background: #36DDF5;
+
+      clip-path: polygon(
+        50% 0%, 54% 7%, 61% 1%, 65% 8%,
+        73% 4%, 78% 10%, 87% 3%, 89% 11%,
+        97% 8%, 94% 17%, 100% 20%, 95% 27%,
+        100% 34%, 94% 39%, 99% 47%, 93% 52%,
+        100% 59%, 94% 65%, 99% 72%, 91% 76%,
+        97% 84%, 88% 87%, 91% 96%, 82% 92%,
+        77% 100%, 71% 93%, 64% 99%, 59% 93%,
+        52% 100%, 47% 93%, 40% 99%, 35% 92%,
+        27% 100%, 23% 92%, 14% 97%, 15% 88%,
+        5% 91%, 10% 82%, 1% 78%, 7% 70%,
+        0% 64%, 6% 57%, 0% 50%, 7% 44%,
+        1% 37%, 7% 31%, 0% 25%, 8% 21%,
+        3% 13%, 13% 15%, 14% 6%, 23% 11%,
+        28% 2%, 36% 8%, 42% 1%
+      );
+
+      filter:
+        drop-shadow(0 0 5px #36DDF5)
+        drop-shadow(0 0 12px #36DDF5)
+        drop-shadow(0 0 25px #00CFFF);
+
+      animation: neonGlow 2s ease-in-out infinite alternate;
+    }
+
+    /* ネオンの明るさを変える */
+    @keyframes neonGlow {
+      from {
+        filter:
+          drop-shadow(0 0 4px #36DDF5)
+          drop-shadow(0 0 9px #36DDF5)
+          drop-shadow(0 0 18px #00CFFF);
+      }
+
+      to {
+        filter:
+          drop-shadow(0 0 8px #36DDF5)
+          drop-shadow(0 0 18px #36DDF5)
+          drop-shadow(0 0 32px #00CFFF)
+          drop-shadow(0 0 45px rgba(0, 207, 255, 0.9));
+      }
+    }
+
+    /* 内側のカード */
+    .container {
+      width: 100%;
+      min-height: 350px;
+      padding: 30px 24px;
+      background: #141722;
+
+      clip-path: polygon(
+        50% 0%, 54% 7%, 61% 1%, 65% 8%,
+        73% 4%, 78% 10%, 87% 3%, 89% 11%,
+        97% 8%, 94% 17%, 100% 20%, 95% 27%,
+        100% 34%, 94% 39%, 99% 47%, 93% 52%,
+        100% 59%, 94% 65%, 99% 72%, 91% 76%,
+        97% 84%, 88% 87%, 91% 96%, 82% 92%,
+        77% 100%, 71% 93%, 64% 99%, 59% 93%,
+        52% 100%, 47% 93%, 40% 99%, 35% 92%,
+        27% 100%, 23% 92%, 14% 97%, 15% 88%,
+        5% 91%, 10% 82%, 1% 78%, 7% 70%,
+        0% 64%, 6% 57%, 0% 50%, 7% 44%,
+        1% 37%, 7% 31%, 0% 25%, 8% 21%,
+        3% 13%, 13% 15%, 14% 6%, 23% 11%,
+        28% 2%, 36% 8%, 42% 1%
+      );
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 34px;
+      letter-spacing: 5px;
+      color: #FFFFFF;
+      margin: 5px 0 8px;
+      text-shadow:
+        0 0 5px #36DDF5,
+        0 0 15px #36DDF5,
+        0 0 25px #00CFFF;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #858DA1;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-bottom: 28px;
+    }
+
+    /* 入力欄 */
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    #taskInput {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid #424B62;
+      border-radius: 8px;
+      background: #202637;
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+
+    #taskInput::placeholder {
+      color: #858DA1;
+    }
+
+    #taskInput:focus {
+      outline: none;
+      border-color: #36DDF5;
+      box-shadow: 0 0 10px rgba(54, 221, 245, 0.3);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #36DDF5;
+      outline-offset: 3px;
+    }
+
+    /* 追加ボタン */
+    #addButton {
+      padding: 12px 18px;
+      border-radius: 8px;
+      background: #A78BFA;
+      color: #171323;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
+    }
+
+    #addButton:hover {
+      background: #C4B5FD;
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.5);
+    }
+
+    /* タスクリスト */
+    #taskList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 11px;
+      margin-bottom: 10px;
+      background: #1C2231;
+      border: 1px solid #30394C;
+      border-radius: 9px;
+      overflow-wrap: anywhere;
+      transition: 0.2s;
+    }
+
+    .task:hover {
+      border-color: #36DDF5;
+      box-shadow: 0 0 10px rgba(54, 221, 245, 0.1);
+    }
+
+    .task input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      accent-color: #A78BFA;
+      cursor: pointer;
+    }
+
+    .task-text {
+      flex: 1;
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+
+    /* 完了したタスク */
+    .task.completed .task-text {
+      color: #858DA1;
+      text-decoration: line-through;
+    }
+
+    /* 読み上げボタン */
+    .readButton {
+      padding: 9px 10px;
+      border-radius: 6px;
+      background: #36DDF5;
+      color: #07151B;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .readButton:hover {
+      background: #8AF0FF;
+      box-shadow: 0 0 12px rgba(54, 221, 245, 0.4);
+    }
+
+    /* 削除ボタン */
+    .deleteButton {
+      padding: 9px 10px;
+      border-radius: 6px;
+      background: #F48FB1;
+      color: #30101D;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .deleteButton:hover {
+      background: #FFB5CD;
+      box-shadow: 0 0 12px rgba(244, 143, 177, 0.4);
+    }
+
+    /* タスクがないとき */
+    #emptyMessage {
+      text-align: center;
+      color: #858DA1;
+      padding: 15px 0;
+      font-size: 14px;
+    }
+
+    /* 件数表示 */
+    .count-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .count-box {
+      flex: 1;
+      background: #1C2231;
+      border: 1px solid #30394C;
+      border-radius: 9px;
+      padding: 13px;
+      text-align: center;
+    }
+
+    .count-label {
+      display: block;
+      color: #858DA1;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .count-number {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    #remaining {
+      color: #36DDF5;
+    }
+
+    #completedCount {
+      color: #A78BFA;
+    }
+
+    @media (max-width: 400px) {
+      body {
+        padding: 35px 12px;
+      }
+
+      .container {
+        padding: 25px 13px;
+      }
+
+      .task {
+        gap: 6px;
+        padding: 10px 7px;
+      }
+
+      .readButton,
+      .deleteButton {
+        padding: 8px 6px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 画面の内容 -->
+  <div class="spike-frame">
+    <main class="container">
+
+      <h1>ToDo</h1>
+      <p class="subtitle">YOUR DAILY TASKS</p>
+
+      <div class="input-area">
+        <input
+          type="text"
+          id="taskInput"
+          placeholder="タスクを入力..."
+          aria-label="タスクを入力"
+        >
+        <button id="addButton">追加 ＋</button>
+      </div>
+
+      <ul id="taskList"></ul>
+
+      <p id="emptyMessage">タスクはまだありません。</p>
+
+      <div class="count-area" id="countArea" hidden>
+        <div class="count-box">
+          <span class="count-label">残りのタスク</span>
+          <span class="count-number" id="remaining">0</span>
+        </div>
+
+        <div class="count-box">
+          <span class="count-label">完了したタスク</span>
+          <span class="count-number" id="completedCount">0</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript：動作 -->
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addButton = document.getElementById("addButton");
+    const taskList = document.getElementById("taskList");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const countArea = document.getElementById("countArea");
+    const remaining = document.getElementById("remaining");
+    const completedCount = document.getElementById("completedCount");
+
+    let tasks = [];
+
+    /* 保存されたタスクを読み込む */
+    try {
+      const savedTasks = localStorage.getItem("todoTasks");
+
+      if (savedTasks) {
+        const parsedTasks = JSON.parse(savedTasks);
+
+        if (Array.isArray(parsedTasks)) {
+          tasks = parsedTasks.filter(task =>
+            task &&
+            typeof task.text === "string" &&
+            typeof task.completed === "boolean"
+          );
+        }
+      }
+    } catch (error) {
+      tasks = [];
+    }
+
+    /* タスクを保存する */
+    function saveTasks() {
+      try {
+        localStorage.setItem("todoTasks", JSON.stringify(tasks));
+      } catch (error) {
+        // 保存できなくてもアプリは動作する
+      }
+    }
+
+    /* タスクを画面に表示する */
+    function renderTasks() {
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task";
+
+        if (task.completed) {
+          li.classList.add("completed");
+        }
+
+        /* チェックボックス */
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute(
+          "aria-label",
+          task.text + "を完了にする"
+        );
+
+        checkbox.addEventListener("change", () => {
+          tasks[index].completed = checkbox.checked;
+          saveTasks();
+          renderTasks();
+        });
+
+        /* タスクの文字 */
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
+
+        /* 読み上げボタン */
+        const readButton = document.createElement("button");
+        readButton.className = "readButton";
+        readButton.textContent = "読み上げ";
+        readButton.setAttribute(
+          "aria-label",
+          task.text + "を読み上げる"
+        );
+
+        readButton.addEventListener("click", () => {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(task.text);
+            utterance.lang = "ja-JP";
+
+            window.speechSynthesis.speak(utterance);
+          }
+        });
+
+        /* 削除ボタン */
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "deleteButton";
+        deleteButton.textContent = "削除";
+        deleteButton.setAttribute(
+          "aria-label",
+          task.text + "を削除する"
+        );
+
+        deleteButton.addEventListener("click", () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(readButton);
+        li.appendChild(deleteButton);
+
+        taskList.appendChild(li);
+      });
+
+      /* 件数を更新する */
+      const total = tasks.length;
+      const completed = tasks.filter(task => task.completed).length;
+      const left = total - completed;
+
+      if (total === 0) {
+        emptyMessage.hidden = false;
+        countArea.hidden = true;
+      } else {
+        emptyMessage.hidden = true;
+        countArea.hidden = false;
+
+        remaining.textContent = left;
+        completedCount.textContent = completed;
+      }
+    }
+
+    /* タスクを追加する */
+    function addTask() {
+      const text = taskInput.value.trim();
+
+      if (text === "") {
+        return;
+      }
+
+      tasks.push({
+        text: text,
+        completed: false
+      });
+
+      saveTasks();
+      renderTasks();
+
+      taskInput.value = "";
+      taskInput.focus();
+    }
+
+    /* 追加ボタン */
+    addButton.addEventListener("click", addTask);
+
+    /* Enterキーでも追加 */
+    taskInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    /* 最初の表示 */
+    renderTasks();
+  </script>
+
+</body>
+</html>
